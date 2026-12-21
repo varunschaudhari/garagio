@@ -6,7 +6,7 @@ import { icon } from '../ui/icons.js';
 import { money, qty, datetime } from '../format.js';
 import { statusChip, emptyState, skeletonRows } from '../ui/table.js';
 import { combo } from '../ui/combo.js';
-import { openModal, promptDialog } from '../ui/modal.js';
+import { openModal, promptDialog, confirmDialog } from '../ui/modal.js';
 import { setBadge } from '../ui/shell.js';
 import { toast, toastError } from '../ui/toast.js';
 
@@ -44,7 +44,7 @@ export default async function requests(ctx) {
         <button class="btn btn-ghost btn-sm" data-unavail="${it.id}" data-req="${r.id}">${t('requests.unavailable')}</button>`;
     }
     const short = Number(it.current_stock) < remaining;
-    return html`<button class="btn btn-primary btn-sm" data-issue="${it.id}" data-req="${r.id}" data-left="${remaining}" ${Number(it.current_stock) <= 0 ? 'disabled' : ''}>${icon('package', 16)}${t('requests.issue')}${short ? ' ' + qty(it.current_stock) : ''}</button>
+    return html`<button class="btn btn-primary btn-sm" data-issue="${it.id}" data-req="${r.id}" data-left="${remaining}" data-stock="${it.current_stock}">${icon('package', 16)}${t('requests.issue')}${short ? ' ' + qty(it.current_stock) : ''}</button>
       <button class="btn btn-ghost btn-sm" data-unavail="${it.id}" data-req="${r.id}">${t('requests.unavailable')}</button>`;
   };
 
@@ -123,13 +123,21 @@ export default async function requests(ctx) {
       if (v === null) return;
       q = Number(v.replace(',', '.'));
     }
+    // Too little stock: it may still be issued, into minus, after a warning (decision 35).
+    const stock = Number(b.dataset.stock);
+    if (q > stock && !(await confirmDialog({ title: t('stock.minus_title'), message: t('stock.minus_issue', { n: qty(stock), after: qty(stock - q) }), confirmLabel: t('stock.issue_anyway') }))) return;
     run(b, () => api.post(`/requests/${b.dataset.req}/items/${b.dataset.issue}/issue`, { qty: q }), t('requests.issued_ok'));
   });
   on(body, 'click', '[data-unavail]', async (e, b) => {
     const remark = await promptDialog({ title: t('requests.unavailable'), label: t('requests.remark'), required: false });
     if (remark !== null) run(b, () => api.post(`/requests/${b.dataset.req}/items/${b.dataset.unavail}/unavailable`, { remark }), t('requests.unavailable_ok'));
   });
-  on(body, 'click', '[data-issue-all]', (e, b) => run(b, () => api.post(`/requests/${b.dataset.issueAll}/issue-all`), t('requests.issued_ok')));
+  on(body, 'click', '[data-issue-all]', async (e, b) => {
+    const req = (data?.items || []).find((r) => String(r.id) === b.dataset.issueAll);
+    const short = (req?.items || []).filter((it) => it.part_id && ['requested', 'approved'].includes(it.status) && Number(it.current_stock) < Number(it.qty) - Number(it.issued_qty));
+    if (short.length && !(await confirmDialog({ title: t('stock.minus_title'), message: t('stock.minus_issue_all', { count: short.length }), confirmLabel: t('stock.issue_anyway') }))) return;
+    run(b, () => api.post(`/requests/${b.dataset.issueAll}/issue-all`), t('requests.issued_ok'));
+  });
   on(body, 'click', '[data-cancel]', (e, b) => run(b, () => api.post(`/requests/${b.dataset.cancel}/cancel`), t('common.saved')));
   on(body, 'click', '[data-link]', async (e, b) => {
     let picked = null;

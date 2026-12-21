@@ -91,6 +91,10 @@ route('GET', '/parts', function () {
     if (qp('in_stock')) {
         $where[] = 'p.current_stock > 0';
     }
+    if (qp('minus')) {
+        // Sold or issued with no stock: enter the purchase bill (decision 35).
+        $where[] = 'p.current_stock < 0';
+    }
     $w = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
     $order = match (qp('sort', 'name')) {

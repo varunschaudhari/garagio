@@ -42,7 +42,7 @@ export function useDashboard() {
   return useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>('/dashboard') });
 }
 
-export function useParts(params: { q?: string; location?: number; rack?: string; low?: boolean; sort?: string; per_page?: number }) {
+export function useParts(params: { q?: string; location?: number; rack?: string; low?: boolean; minus?: boolean; sort?: string; per_page?: number }) {
   return useQuery({
     queryKey: keys.parts(params),
     queryFn: () => api.get<Paged<Part>>('/parts', { per_page: 100, ...params }),

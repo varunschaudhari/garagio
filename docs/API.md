@@ -38,7 +38,7 @@ Many routes are gated by a **permission** instead (the role gives the default, t
 ## Inventory
 | Method & path | Roles | Notes |
 |---|---|---|
-| `GET /parts` | all | `q, category, location, rack, low, in_stock, all, sort` |
+| `GET /parts` | all | `q, category, location, rack, low, in_stock, minus` (stock below 0)`, all, sort` |
 | `GET /parts/{id}` · `GET /parts/by-code/{code}` | all | QR code = part no. |
 | `POST /parts` · `PUT /parts/{id}` | O I | `opening_stock`, `opening_cost`; stock is never typed |
 | `GET /parts/{id}/ledger` | all | movements with `balance_after`, `balanced` flag |
@@ -87,7 +87,7 @@ Many routes are gated by a **permission** instead (the role gives the default, t
 | `POST /estimates/{id}/approve-call` | O D | `{note}` |
 | `GET /e/{token}` · `POST /e/{token}/approve` · `POST /e/{token}/call` | public | bilingual HTML page |
 | `GET/POST /requests` · `GET /requests/{id}` | all / O D M | queue `status=open` oldest first; `tab=approvals`; `mine` |
-| `POST /requests/{id}/items/{iid}/approve` · `/reject` · `/issue` · `/unavailable` · `/link` | O I | `issue {qty}` partial allowed |
+| `POST /requests/{id}/items/{iid}/approve` · `/reject` · `/issue` · `/unavailable` · `/link` | O I | `issue {qty}` partial allowed; more than in stock takes the stock into minus |
 | `POST /requests/{id}/issue-all` · `POST /requests/{id}/cancel` | O I / O D M | |
 | `GET /notifications` · `POST /notifications/read` | all | `{ids}` or `{all:true}` |
 
@@ -107,7 +107,7 @@ Many routes are gated by a **permission** instead (the role gives the default, t
 |---|---|---|
 | `POST /invoices/preview` | O D | lines carry `rate` (one unit after discounts) |
 | `GET/POST /invoices`, `GET/PUT/DELETE /invoices/{id}` | O D | draft (`job_card_id`: any open job; a pending job is approved first); discounts (`disc_pct`, `bill_disc_pct`, `discounts`) owner only; items carry `rate` next to `unit_price` (MRP) |
-| `POST /invoices/{id}/finalize` | O D | `{payments:[{mode, amount, reference}]}`; credit only for trusted customers within limit |
+| `POST /invoices/{id}/finalize` | O D | `{payments:[{mode, amount, reference}]}`; credit only for trusted customers within limit; parts with too little stock go into minus (a draft lists them in `stock_short`: part, in_stock, qty, after) |
 | `POST /invoices/{id}/payments` | O D | |
 | `POST /invoices/{id}/edit/preview` · `PUT /invoices/{id}/edit` | cancel_bills | owner edits a final bill, same number: `{reason, lines:[{item_id, qty, unit_price, disc_pct, remove} \| {part_id, qty, unit_price}], bill_disc_pct, cust_name, cust_phone, payment:{mode, amount}, refund_mode}` → `{old_total, total, paid, to_collect, to_refund, walk_in, credit_ok, item}`; 409 `payment_needed`, `edit_has_returns`, `edit_empty`, `gst_mode_changed` |
 | `POST /invoices/{id}/cancel` | O | `{reason}` – stock back, job reopens; 409 `invoice_has_returns` once a return exists |
@@ -121,7 +121,7 @@ Many routes are gated by a **permission** instead (the role gives the default, t
 ## Owner tools
 | Method & path | Roles | Notes |
 |---|---|---|
-| `GET /dashboard` | all | role-aware; `money` block for owner |
+| `GET /dashboard` | all | role-aware; `money` block for owner; `stock.minus_stock_count` |
 | `GET /mechanics/daily?date=` · `GET /mechanics/summary` | O | items carry `active` (daily also `phone`, `username`, `login`); hidden mechanics only when they worked or were paid in the period |
 | `POST /mechanics/{id}/payments` · `GET /mechanics/{id}/payments` · `DELETE /mechanics/payments/{pid}` | O | `kind: daily|advance` |
 | `GET /reports/{sales,purchases,stock,profit,dues,payables,gst,mechanics}` | O (I: stock, purchases, payables) | `from, to, format=xlsx` (Excel) or `format=csv` |

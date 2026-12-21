@@ -99,7 +99,7 @@ export interface Ledger extends Paged<Movement> {
 
 export interface Dashboard {
   role: Role;
-  stock: { parts: number; low_stock_count: number; out_of_stock: number; stock_value?: number };
+  stock: { parts: number; low_stock_count: number; out_of_stock: number; minus_stock_count?: number; stock_value?: number };
   low_stock: (Part & { location_en: string | null; location_mr: string | null })[];
   jobs_by_status: Record<string, number>;
   delivered_today: number;
@@ -472,6 +472,8 @@ export interface Invoice extends InvoiceListItem {
   edited_by_name?: string | null;
   /** Money given back to a walk-in customer when an edited bill went down. */
   refunds?: { amount: number; mode: string; refunded_on: string }[];
+  /** Draft only: parts with too little stock; finalising still works and takes them into minus (decision 35). */
+  stock_short?: { part_id: number; part_no: string; name_en: string; name_mr: string | null; in_stock: number; qty: number; after: number }[];
   returned_total?: number;
   returns?: InvoiceReturn[];
   items: InvoiceItem[];

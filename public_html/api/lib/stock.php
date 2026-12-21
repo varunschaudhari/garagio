@@ -8,6 +8,13 @@ declare(strict_types=1);
 
 const MOVEMENT_TYPES = ['opening', 'purchase', 'job_issue', 'job_return', 'counter_sale', 'sale_cancel', 'adjustment', 'stock_count', 'purchase_cancel', 'sale_return'];
 
+/**
+ * Sales may take a part's stock below zero (decision 35): the part is in the shop but its purchase bill is not
+ * entered yet, or it was borrowed. The purchase bill brings the stock back. Everything else (adjustments, counts,
+ * purchase cancels) still may not go below zero.
+ */
+const STOCK_MAY_GO_MINUS = ['counter_sale', 'job_issue'];
+
 /** Inbound types that bring their own unit cost and update the weighted average. */
 const COSTED_INBOUND = ['opening', 'purchase', 'job_return', 'sale_cancel', 'sale_return'];
 
@@ -44,7 +51,7 @@ function stock_move(
     $cur = (float) $part['current_stock'];
     $avg = (float) $part['avg_cost'];
     $new = r2($cur + $qty);
-    if ($new < 0) {
+    if ($new < 0 && !($qty < 0 && in_array($mtype, STOCK_MAY_GO_MINUS, true))) {
         fail(409, 'insufficient_stock', sprintf('Only %s in stock for %s', fmt_qty($cur), $part['name_en']), [
             'part_id' => $partId,
             'available' => $cur,
@@ -65,6 +72,10 @@ function stock_move(
         $avg = $cur <= 0 ? $cost : (($cur * $avg) + ($qty * $cost)) / ($cur + $qty);
     } else {
         $cost = $avg;
+        // Sold into minus with no cost known yet: value it at the last purchase price, so profit is not overstated.
+        if ($qty < 0 && $new < 0 && $cost <= 0) {
+            $cost = max(0.0, net_cost((float) $part['last_purchase_price'], (float) $part['last_purchase_disc_pct']));
+        }
     }
 
     q('UPDATE parts SET current_stock = ?, avg_cost = ?, updated_at = ? WHERE id = ?', [$new, round($avg, 4), now(), $partId]);

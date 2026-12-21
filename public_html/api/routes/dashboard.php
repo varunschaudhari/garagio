@@ -13,6 +13,7 @@ route('GET', '/dashboard', function () {
         'parts' => (int) val('SELECT COUNT(*) FROM parts WHERE active = 1'),
         'low_stock_count' => (int) val('SELECT COUNT(*) FROM parts WHERE active = 1 AND current_stock <= min_stock'),
         'out_of_stock' => (int) val('SELECT COUNT(*) FROM parts WHERE active = 1 AND current_stock <= 0'),
+        'minus_stock_count' => (int) val('SELECT COUNT(*) FROM parts WHERE current_stock < 0'),
     ];
     if (can_see_cost()) {
         $out['stock']['stock_value'] = r2((float) val('SELECT COALESCE(SUM(current_stock * avg_cost), 0) FROM parts WHERE active = 1 AND current_stock > 0'));

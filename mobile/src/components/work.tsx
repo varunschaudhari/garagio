@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Bell, Check, Clock, Link2, Package, Wrench, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { api } from '@/api/client';
 import { useNotifications, useWorkMutation } from '@/api/queries';
 import { datetime, money, qty } from '@/format';
@@ -118,6 +118,18 @@ export function RequestCard({ req, showJob = true }: { req: PartRequest; showJob
   };
   const base = (line: RequestLine) => `/requests/${req.id}/items/${line.id}`;
   const remaining = (l: RequestLine) => Number(l.qty) - Number(l.issued_qty);
+  /** Issue (q null = all still open). Too little stock: warn first; it may go into minus (decision 35). */
+  const issue = (l: RequestLine, q: number | null) => {
+    const n = Number(l.current_stock);
+    const want = q ?? remaining(l);
+    const go = () => void run(`${base(l)}/issue`, q === null ? {} : { qty: q }, t('requests.issued_ok'));
+    if (want > n) {
+      Alert.alert(t('stock.minus_title'), t('stock.minus_issue', { n: qty(n), after: qty(n - want) }), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('stock.issue_anyway'), style: 'destructive', onPress: go },
+      ]);
+    } else go();
+  };
 
   const lineButtons = (l: RequestLine) => {
     if (!staff) return null;
@@ -144,12 +156,11 @@ export function RequestCard({ req, showJob = true }: { req: PartRequest; showJob
           title={t('requests.issue')}
           icon={Package}
           small
-          disabled={Number(l.current_stock) <= 0}
           onPress={() => {
             if (remaining(l) > 1) {
-              setValue(qty(Math.min(remaining(l), Number(l.current_stock))));
+              setValue(qty(remaining(l)));
               setSheet({ kind: 'issue', req, line: l });
-            } else void run(`${base(l)}/issue`, {}, t('requests.issued_ok'));
+            } else issue(l, null);
           }}
           needsOnline
           style={{ flex: 1 }}
@@ -227,7 +238,7 @@ export function RequestCard({ req, showJob = true }: { req: PartRequest; showJob
             disabled={sheet.kind === 'reject' && !value.trim()}
             onPress={() => {
               const path = `${base(sheet.line)}/${sheet.kind}`;
-              if (sheet.kind === 'issue') return run(path, { qty: Number(value.replace(',', '.')) }, t('requests.issued_ok'));
+              if (sheet.kind === 'issue') return issue(sheet.line, Number(value.replace(',', '.')));
               if (sheet.kind === 'reject') return run(path, { reason: value.trim() }, t('requests.rejected_ok'));
               return run(path, { remark: value.trim() }, t('requests.unavailable_ok'));
             }}

@@ -204,14 +204,11 @@ test('requests (acceptance): ₹1,450 tyre waits for approval, ₹150 spark plug
     ok(ledger_balanced());
 });
 
-test('requests (acceptance): issuing more than stock is refused', function () {
+test('requests (acceptance): a partial issue keeps the line open; the rest can be marked not available', function () {
     $id = $GLOBALS['T_JOB'];
     status(200, post('/parts', ['part_no' => 'ONE-LEFT', 'name_en' => 'Last piece', 'selling_price' => 100, 'opening_stock' => 1], 'admin'));
     $r = status(200, post('/requests', ['job_card_id' => $id, 'items' => [['part_id' => part_id('ONE-LEFT'), 'qty' => 3]]], 'ramesh'))['item'];
     $it = $r['items'][0];
-    $x = post("/requests/{$r['id']}/items/{$it['id']}/issue", [], 'stock');
-    eq(409, $x['status']);
-    eq('insufficient_stock', $x['json']['code']);
     eq(1.0, stock_of('ONE-LEFT'));
     // Partial issue keeps the line open
     $r2 = status(200, post("/requests/{$r['id']}/items/{$it['id']}/issue", ['qty' => 1], 'stock'))['item'];

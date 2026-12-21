@@ -563,3 +563,11 @@ Defaults chosen where the spec was silent. Change them here first if any are wro
       Jobs and Cash book. Phone: Reports (this report / everything, this or last month), Cash book (month), Parts
       import screen (parts list), shared through Android's share sheet. Headings are English (for the CA); names and
       items keep their Marathi.
+35. **Selling with no stock (21 Dec 2026, owner's answers):** a part with 0 or too little stock can still be billed
+    (counter bill, job bill, bill edit) and issued to a job by the store; its stock goes into minus (e.g. −2) until the
+    purchase bill is entered, which brings it back. Anyone who bills or issues may do it, after a warning: the counter
+    sale shows "Only 0 in stock – stock will go to −2" under the part, a draft bill lists the short parts above
+    Finalise (`stock_short`), and the store gets "Issue anyway?". Adjustments, stock counts and purchase cancels still
+    stop at 0. A part sold into minus with no average cost yet is costed at its last purchase price (profit is not
+    overstated). Parts in minus: a red count on Home ("Minus stock"), a "Minus stock" filter on Parts / Stock
+    (`?minus=1`), a "Minus" chip on the part, and the reorder list (which already suggests enough to cover the minus).

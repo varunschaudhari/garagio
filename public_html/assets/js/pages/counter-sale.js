@@ -54,7 +54,7 @@ export default async function counterSale(ctx) {
     setHTML(linesBox, st.lines.length
       ? html`<div class="table-wrap"><table class="table"><thead><tr><th>${t('parts.part')}</th><th class="num">${t('common.qty')}</th><th class="num">${t('inv.mrp')}</th>${owner ? html`<th class="num">${t('inv.disc')}</th>` : ''}<th class="num">${t('inv.rate')}</th><th class="num">${t('inv.amount')}</th><th></th></tr></thead>
         <tbody>${st.lines.map((l, i) => html`<tr>
-          <td><div class="t-title">${nm(l.part)}</div><div class="t-sub">${l.part.part_no} · ${t('purchases.in_stock')} ${qty(l.part.current_stock)}${l.part.rack ? ' · ' + l.part.rack : ''}</div></td>
+          <td style="min-width:220px"><div class="t-title">${nm(l.part)}</div><div class="t-sub">${l.part.part_no} · ${t('purchases.in_stock')} <span class="${Number(l.part.current_stock) <= 0 ? 'badge-low' : ''}">${qty(l.part.current_stock)}</span>${l.part.rack ? ' · ' + l.part.rack : ''}</div><div class="small badge-low" data-short="${i}"></div></td>
           <td class="num"><input class="input num" data-q="${i}" value="${qty(l.qty)}" inputmode="decimal" style="width:70px" aria-label="${t('common.qty')}"></td>
           <td class="num">${money(l.part.selling_price)}${canMrp ? html` <button type="button" class="btn btn-ghost btn-icon btn-sm" data-mrp="${i}" aria-label="${t('billing.change_mrp')}" title="${t('billing.change_mrp')}">${icon('pencil', 14)}</button>` : ''}</td>
           ${owner ? html`<td class="num"><input class="input num" data-d="${i}" value="${l.disc || ''}" inputmode="decimal" style="width:64px" aria-label="${t('inv.disc')}"></td>` : ''}
@@ -68,9 +68,23 @@ export default async function counterSale(ctx) {
 
   const items = () => st.lines.map((l) => ({ part_id: l.part.id, qty: l.qty, disc_pct: owner ? l.disc || 0 : 0 }));
 
+  /** Lines whose part has less stock than this bill takes: say so under the part (the bill still goes through, decision 35). */
+  const markShort = () => {
+    const need = {};
+    st.lines.forEach((l) => { need[l.part.id] = (need[l.part.id] || 0) + (Number(l.qty) || 0); });
+    st.lines.forEach((l, i) => {
+      const box = linesBox.querySelector(`[data-short="${i}"]`);
+      if (!box) return;
+      const n = Number(l.part.current_stock);
+      const after = n - need[l.part.id];
+      box.textContent = after < 0 ? t('stock.minus_warn', { n: qty(n), after: qty(after) }) : '';
+    });
+  };
+
   let seq = 0;
   const refresh = debounce(async () => {
     const mine = ++seq;
+    markShort();
     if (!st.lines.length) {
       st.total = 0;
       drawTotals(null);
@@ -118,8 +132,8 @@ export default async function counterSale(ctx) {
   };
 
   combo(codeInput, {
-    fetch: async (q) => (await api.get('/parts', { q, per_page: 8, in_stock: 1 })).items,
-    render: (p) => html`<div style="flex:1;min-width:0"><div class="strong ellipsis">${p.part_no} · ${nm(p)}</div><div class="small muted">${t('purchases.in_stock')} ${qty(p.current_stock)}</div></div><div class="num">${money(p.selling_price)}</div>`,
+    fetch: async (q) => (await api.get('/parts', { q, per_page: 8 })).items,
+    render: (p) => html`<div style="flex:1;min-width:0"><div class="strong ellipsis">${p.part_no} · ${nm(p)}</div><div class="small ${Number(p.current_stock) <= 0 ? 'badge-low' : 'muted'}">${t('purchases.in_stock')} ${qty(p.current_stock)}</div></div><div class="num">${money(p.selling_price)}</div>`,
     onSelect: addPart,
     minChars: 2,
   });

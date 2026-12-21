@@ -185,7 +185,9 @@
     "tile_payables": "Supplier payables",
     "tile_expenses": "Expenses",
     "tile_reports": "Reports",
-    "tile_suppliers": "Suppliers"
+    "tile_suppliers": "Suppliers",
+    "minus_stock": "Minus stock",
+    "minus_stock_hint": "Sold without stock – enter the purchase bill"
   },
   "parts": {
     "title": "Parts",
@@ -274,7 +276,9 @@
     "import_replace_q": "Replace the whole parts list?",
     "import_stock_set": "Stock changed for {{n}} parts (see each part's ledger: \"Excel upload\").",
     "import_replaced": "{{deleted}} parts deleted, {{hidden}} hidden (they have history).",
-    "import_aborted": "Nothing was changed: fix the rows below and upload again."
+    "import_aborted": "Nothing was changed: fix the rows below and upload again.",
+    "minus_only": "Minus stock",
+    "minus": "Minus"
   },
   "stock": {
     "count_title": "Stock count",
@@ -291,7 +295,14 @@
     "count_note": "Note for this count",
     "history": "Previous counts",
     "jump_rack": "Jump to rack",
-    "unsaved": "You have counted quantities that are not posted yet."
+    "unsaved": "You have counted quantities that are not posted yet.",
+    "minus_warn": "Only {{n}} in stock – stock will go to {{after}}",
+    "minus_title": "Not enough stock",
+    "minus_bill": "The bill still goes through. These parts go into minus stock until their purchase bill is entered:",
+    "minus_line": "{{part}}: {{n}} in stock, {{qty}} on the bill → {{after}}",
+    "minus_issue": "Only {{n}} in stock. Stock will go to {{after}} until the purchase bill is entered. Issue anyway?",
+    "minus_issue_all": "{{count}} part(s) have too little stock; their stock will go into minus until the purchase bill is entered. Issue all?",
+    "issue_anyway": "Issue anyway"
   },
   "movement": {
     "opening": "Opening",
@@ -409,7 +420,7 @@
     "uses_app": "Uses the app (has a login)",
     "uses_app_hint": "Without a login he can still be given jobs and paid.",
     "remove": "Remove",
-    "remove_q": "Remove {name}?",
+    "remove_q": "Remove {{name}}?",
     "remove_hint": "Someone who appears in jobs, bills or payments is only hidden, so old records keep the name. You can bring them back from Users.",
     "removed": "Removed",
     "hidden_done": "Hidden – old records keep the name",

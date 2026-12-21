@@ -243,6 +243,9 @@ export default function Home() {
             <Kpi label={t('dashboard.jobs_in_shop')} value={shopCounts(d.data?.jobs_by_status).all} sub={`${t('jobs.stage_processing')}: ${shopCounts(d.data?.jobs_by_status).working} · ${t('jobs.stage_completed')}: ${shopCounts(d.data?.jobs_by_status).ready}`} icon={Bike} tone="primary" onPress={() => router.push('/jobs')} />
             {can(user, 'issue_parts') ? <Kpi label={t('dashboard.approvals_waiting')} value={d.data?.approvals_waiting ?? 0} icon={ShieldCheck} tone={d.data?.approvals_waiting ? 'danger' : 'success'} onPress={() => router.push(hasTab(user, 'approvals') ? '/approvals' : { pathname: '/parts-requests', params: { mode: 'approvals' } })} /> : null}
             <Kpi label={t('dashboard.open_requests')} value={d.data?.open_requests ?? 0} icon={Inbox} tone="info" onPress={() => router.push(hasTab(user, 'queue') ? '/queue' : hasTab(user, 'requests') ? '/requests' : '/parts-requests')} />
+            {s.minus_stock_count ? (
+              <Kpi label={t('dashboard.minus_stock')} value={s.minus_stock_count} sub={t('dashboard.minus_stock_hint')} icon={TriangleExclamationPoint} tone="danger" onPress={() => router.push({ pathname: '/parts', params: { minus: '1' } })} />
+            ) : null}
             <Kpi label={t('dashboard.low_stock')} value={s.low_stock_count} icon={TriangleExclamationPoint} tone={s.low_stock_count ? 'danger' : 'success'} onPress={() => router.push('/parts')} />
             <Kpi label={t('dashboard.parts_count')} value={s.parts} icon={Package} tone="primary" onPress={() => router.push('/parts')} />
             <Kpi label={t('dashboard.out_of_stock')} value={s.out_of_stock} icon={Boxes} tone={s.out_of_stock ? 'danger' : 'success'} />

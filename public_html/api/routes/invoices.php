@@ -44,7 +44,33 @@ function invoice_view(int $id): array
 {
     $inv = invoice_row($id);
     $inv['by_rate'] = invoice_tax_summary($inv['items']);
+    $inv['stock_short'] = invoice_stock_short($inv);
     return strip_cost($inv);
+}
+
+/**
+ * Parts a draft takes out of stock when it is finalised (counter bill: every part line; job bill: parts the store has
+ * not issued yet) that have too little stock. The bill still goes through and their stock goes into minus; the
+ * screens warn first (decision 35).
+ */
+function invoice_stock_short(array $inv): array
+{
+    if ($inv['status'] !== 'draft') {
+        return [];
+    }
+    $need = $inv['inv_type'] === 'job'
+        ? rows('SELECT jp.part_id, SUM(ii.qty) AS qty FROM invoice_items ii JOIN job_parts jp ON jp.id = ii.job_part_id WHERE ii.invoice_id = ? AND jp.issued = 0 GROUP BY jp.part_id', [$inv['id']])
+        : rows('SELECT part_id, SUM(qty) AS qty FROM invoice_items WHERE invoice_id = ? AND part_id IS NOT NULL GROUP BY part_id', [$inv['id']]);
+    $out = [];
+    foreach ($need as $n) {
+        $p = row('SELECT id, part_no, name_en, name_mr, unit, current_stock FROM parts WHERE id = ?', [$n['part_id']]);
+        $after = $p ? r2((float) $p['current_stock'] - (float) $n['qty']) : 0.0;
+        if ($after < 0) {
+            $out[] = ['part_id' => (int) $p['id'], 'part_no' => $p['part_no'], 'name_en' => $p['name_en'], 'name_mr' => $p['name_mr'], 'unit' => $p['unit'],
+                'in_stock' => (float) $p['current_stock'], 'qty' => (float) $n['qty'], 'after' => $after];
+        }
+    }
+    return $out;
 }
 
 function invoice_tax_summary(array $items): array

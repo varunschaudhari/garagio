@@ -22,6 +22,7 @@ export default async function parts(ctx) {
     location: ctx.query.location || '',
     low: ctx.query.low === '1',
     in_stock: ctx.query.in_stock === '1',
+    minus: ctx.query.minus === '1',
     all: ctx.query.all === '1',
     sort: ctx.query.sort || 'name',
     page: Number(ctx.query.page || 1),
@@ -50,6 +51,7 @@ export default async function parts(ctx) {
         <div class="filter-chips">
           <button class="filter-chip" data-chip="low" aria-pressed="${st.low}">${icon('triangle-alert', 16)}${t('parts.low_only')}</button>
           <button class="filter-chip" data-chip="in_stock" aria-pressed="${st.in_stock}">${t('parts.in_stock_only')}</button>
+          <button class="filter-chip" data-chip="minus" aria-pressed="${st.minus}">${t('parts.minus_only')}</button>
           ${canEdit ? html`<button class="filter-chip" data-chip="all" aria-pressed="${st.all}">${t('parts.show_inactive')}</button>` : ''}
         </div>
       </div>
@@ -61,10 +63,10 @@ export default async function parts(ctx) {
 
   const load = async () => {
     const mine = ++seq;
-    replaceQuery({ q: st.q, category: st.category, location: st.location, low: st.low ? 1 : '', in_stock: st.in_stock ? 1 : '', all: st.all ? 1 : '', sort: st.sort !== 'name' ? st.sort : '', page: st.page > 1 ? st.page : '' });
+    replaceQuery({ q: st.q, category: st.category, location: st.location, low: st.low ? 1 : '', in_stock: st.in_stock ? 1 : '', minus: st.minus ? 1 : '', all: st.all ? 1 : '', sort: st.sort !== 'name' ? st.sort : '', page: st.page > 1 ? st.page : '' });
     let data;
     try {
-      data = await api.get('/parts', { q: st.q, category: st.category, location: st.location, low: st.low, in_stock: st.in_stock, all: st.all, sort: st.sort, page: st.page, per_page: PER_PAGE });
+      data = await api.get('/parts', { q: st.q, category: st.category, location: st.location, low: st.low, in_stock: st.in_stock, minus: st.minus, all: st.all, sort: st.sort, page: st.page, per_page: PER_PAGE });
     } catch (e) {
       if (mine === seq) toastError(e);
       return;
@@ -77,7 +79,7 @@ export default async function parts(ctx) {
       { key: 'location', label: t('parts.location'), sort: 'rack', render: (p) => html`${nm(p, 'location') || '—'}${p.rack ? html` · <span class="strong">${p.rack}</span>` : ''}` },
       { key: 'category', label: t('parts.category'), render: (p) => nm(p, 'category') || '—' },
       { key: 'selling_price', label: t('parts.mrp'), num: true, sort: 'price', render: (p) => money(p.selling_price) },
-      { key: 'stock', label: t('parts.stock'), num: true, sort: 'stock', render: (p) => html`<span class="${p.is_low ? 'badge-low' : 'strong'}">${qty(p.current_stock)}</span> <span class="muted small">${p.unit}</span>${p.is_low ? html` <span class="chip danger">${t('parts.low')}</span>` : ''}` },
+      { key: 'stock', label: t('parts.stock'), num: true, sort: 'stock', render: (p) => html`<span class="${p.is_low ? 'badge-low' : 'strong'}">${qty(p.current_stock)}</span> <span class="muted small">${p.unit}</span>${Number(p.current_stock) < 0 ? html` <span class="chip danger">${t('parts.minus')}</span>` : p.is_low ? html` <span class="chip danger">${t('parts.low')}</span>` : ''}` },
     ];
     if (session.canSeeCost) columns.push({ key: 'stock_value', label: t('parts.stock_value'), num: true, render: (p) => money(p.stock_value) });
 

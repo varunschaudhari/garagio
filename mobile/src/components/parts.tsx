@@ -41,19 +41,20 @@ export function PartRow({ part, onPress }: { part: Part; onPress: () => void }) 
         <Txt size="xl" weight="bold" tabular color={low ? 'dangerText' : 'text'}>
           {qty(part.current_stock)}
         </Txt>
-        {low ? <Chip label={t('parts.low')} tone="danger" /> : <Txt size="xs" muted>{part.unit}</Txt>}
+        {Number(part.current_stock) < 0 ? <Chip label={t('parts.minus')} tone="danger" /> : low ? <Chip label={t('parts.low')} tone="danger" /> : <Txt size="xs" muted>{part.unit}</Txt>}
       </View>
     </Pressable>
   );
 }
 
-/** Searchable stock list with scan, low-stock filter and pull to refresh. */
-export function PartsList({ location, rack, header }: { location?: number; rack?: string; header?: React.ReactNode }) {
+/** Searchable stock list with scan, low-stock and minus-stock filters and pull to refresh. */
+export function PartsList({ location, rack, header, minusFirst = false }: { location?: number; rack?: string; header?: React.ReactNode; minusFirst?: boolean }) {
   const { t } = useTranslation();
   const { c, font } = useTheme();
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   const [low, setLow] = useState(false);
+  const [minus, setMinus] = useState(minusFirst);
   const canEdit = can(useSession((s) => s.user), 'edit_parts');
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export function PartsList({ location, rack, header }: { location?: number; rack?
     return () => clearTimeout(timer);
   }, [text]);
 
-  const parts = useParts({ q, low, location, rack, sort: rack ? 'rack' : 'name', per_page: 200 });
+  const parts = useParts({ q, low, minus, location, rack, sort: rack ? 'rack' : 'name', per_page: 200 });
 
   return (
     <View style={{ flex: 1 }}>
@@ -93,6 +94,16 @@ export function PartsList({ location, rack, header }: { location?: number; rack?
           <TriangleExclamationPoint size={16} color={low ? c.primaryText : c.muted} />
           <Txt size="sm" weight="semibold" color={low ? 'text' : 'muted'}>
             {t('parts.low_only')}
+          </Txt>
+        </Pressable>
+        <Pressable
+          onPress={() => setMinus(!minus)}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: minus }}
+          style={[styles.filterChip, { borderColor: minus ? c.primary : c.borderStrong, backgroundColor: minus ? c.primarySoft : c.surface }]}
+        >
+          <Txt size="sm" weight="semibold" color={minus ? 'text' : 'muted'}>
+            {t('parts.minus_only')}
           </Txt>
         </Pressable>
         {rack ? <Chip label={t('mobile.rack_parts', { rack })} tone="primary" /> : null}

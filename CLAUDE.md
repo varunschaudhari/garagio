@@ -58,7 +58,8 @@ When a phase's web screens go live, raise `BUILT_PHASE` in `public_html/assets/j
   Use `def:0` for NOT NULL numeric columns (forms send empty strings → null otherwise).
 - Errors: `fail(status, 'snake_code', 'message', $fields)`. Clients translate `errors.<code>`.
 - Money/stock changes inside `tx()`. Stock only via `stock_move()` (writes the ledger row + balance_after);
-  the go-live ledger wipe is `stock_restart_ledger()`, also in `lib/stock.php`.
+  the go-live ledger wipe is `stock_restart_ledger()`, also in `lib/stock.php`. Only sales (`STOCK_MAY_GO_MINUS`:
+  counter_sale, job_issue) may take stock below 0 (decision 35); screens warn first (draft `stock_short`).
 - Line discounts go through `clean_discounts()`; unused customer money is applied with `apply_customer_advance()`.
 - Return payloads through `strip_cost()` wherever cost fields (COST_FIELDS) may appear.
 - Excel: downloads with `xlsx_response($file, ['Sheet' => table])` (lib/xlsx.php). A table is `['columns' => [key => heading],

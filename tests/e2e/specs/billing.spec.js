@@ -66,6 +66,23 @@ test('walk-in customer cannot take credit', async ({ page }) => {
   await expect(page.locator('h1')).toContainText('Draft');
 });
 
+test('counter sale: more than in stock shows a warning under the part; the bill is still allowed', async ({ page }) => {
+  await login(page, 'admin');
+  await page.goto('/#/invoices/counter');
+  await page.locator('#cs-code').fill('GASK-SIL');
+  await page.locator('#cs-code').press('Enter');
+  await expect(page.locator('#cs-lines')).toContainText('GASK-SIL');
+  await expect(page.locator('[data-short="0"]')).toHaveText('');
+  await page.locator('[data-q="0"]').fill('35');
+  await page.locator('[data-q="0"]').press('Tab');
+  await expect(page.locator('[data-short="0"]')).toContainText('Only 30 in stock');
+  await expect(page.locator('[data-short="0"]')).toContainText('-5');
+  await expect(page.getByRole('button', { name: 'Finalise bill' })).toBeEnabled();
+  await page.locator('[data-q="0"]').fill('2');
+  await page.locator('[data-q="0"]').press('Tab');
+  await expect(page.locator('[data-short="0"]')).toHaveText('');
+});
+
 test('owner adds an expense category in Settings; it shows up in the cash book', async ({ page }) => {
   await login(page, 'admin');
   await page.goto('/#/settings?tab=expense_categories');

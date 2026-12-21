@@ -271,7 +271,8 @@ route('POST', '/requests/{id}/items/{iid}/link', function ($p) {
 
 /**
  * Issue $qty of a line (null = everything still open). Inside tx(). Returns [item, issuedQty].
- * Refuses lines waiting for approval, unlinked free-text lines, and more than in stock.
+ * Refuses lines waiting for approval and unlinked free-text lines. More than in stock is allowed: the stock goes
+ * into minus until the purchase bill is entered (decision 35); the screens warn first.
  */
 function issue_line(array $req, int $itemId, ?float $qty): array
 {

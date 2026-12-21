@@ -216,7 +216,7 @@ test('job flow (acceptance): approved estimate parts + labour go on the bill; st
     eq('Bill ' . $fin['invoice_no'], tval("SELECT note FROM stock_movements WHERE part_id = ? ORDER BY id DESC LIMIT 1", [$pid]));
 });
 
-test('job flow: short stock stops the bill; planned parts can be removed; a revised estimate replaces the plan', function () {
+test('job flow: the draft bill warns about short stock; planned parts can be removed; a revised estimate replaces the plan', function () {
     $low = status(200, post('/parts', ['part_no' => 'FLOW-1', 'name_en' => 'Flow part', 'selling_price' => 100, 'opening_stock' => 1, 'opening_cost' => 50], 'admin'))['item'];
     $pid = (int) tval('SELECT id FROM parts WHERE current_stock >= 5 AND active = 1 ORDER BY id LIMIT 1');
     $j = flow_job('c');
@@ -232,10 +232,10 @@ test('job flow: short stock stops the bill; planned parts can be removed; a revi
     eq(3.0, (float) $byPart[$pid]);
 
     $inv = status(200, post('/invoices', ['job_card_id' => $j['id']], 'desk'))['item'];
-    $r = post("/invoices/{$inv['id']}/finalize", ['payments' => [['mode' => 'cash', 'amount' => $inv['grand_total']]]], 'desk');
-    eq('insufficient_stock', $r['json']['code'], 'only 1 in stock, 2 on the bill');
-    eq('draft', status(200, get("/invoices/{$inv['id']}", 'desk'))['item']['status']);
-    eq(1.0, (float) tval('SELECT current_stock FROM parts WHERE id = ?', [$low['id']]), 'nothing moved');
+    $short = $inv['stock_short'];
+    eq(1, count($short), 'only 1 in stock, 2 on the bill: the draft says so before finalising');
+    eq([(int) $low['id'], 1.0, 2.0, -1.0], [$short[0]['part_id'], (float) $short[0]['in_stock'], (float) $short[0]['qty'], (float) $short[0]['after']]);
+    eq(1.0, (float) tval('SELECT current_stock FROM parts WHERE id = ?', [$low['id']]), 'nothing moved yet');
 
     $lowLine = array_values(array_filter($j['parts'], static fn ($p) => (int) $p['part_id'] === (int) $low['id']))[0];
     eq(403, del("/jobs/{$j['id']}/parts/{$lowLine['id']}", 'ramesh')['status']);

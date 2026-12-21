@@ -145,6 +145,7 @@ export default async function dashboard(ctx) {
     cards.push(kpi({ label: t('dashboard.open_requests'), value: d.open_requests, ic: 'package-search', tone: 'info', href: '#/requests' }));
   }
   if (due) cards.push(kpi({ label: t('reminders.title'), value: due.service.length + due.payment.length, sub: `${t('reminders.service')}: ${due.service.length} · ${t('reminders.payment')}: ${due.payment.length}`, ic: 'message-circle', tone: 'primary', href: '#/reminders' }));
+  if (s.minus_stock_count) cards.push(kpi({ label: t('dashboard.minus_stock'), value: s.minus_stock_count, sub: t('dashboard.minus_stock_hint'), ic: 'triangle-alert', tone: 'danger', href: '#/parts?minus=1' }));
   cards.push(kpi({ label: t('dashboard.low_stock'), value: s.low_stock_count, ic: 'triangle-alert', tone: s.low_stock_count ? 'danger' : 'success', href: '#/parts?low=1' }));
   if (s.stock_value !== undefined) cards.push(kpi({ label: t('dashboard.stock_value'), value: rupees(s.stock_value), sub: `${t('dashboard.parts_count')}: ${s.parts}`, ic: 'warehouse', tone: 'info', href: can('reports') ? '#/reports?tab=stock' : null }));
 

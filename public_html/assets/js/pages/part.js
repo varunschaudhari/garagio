@@ -104,7 +104,8 @@ export default async function partPage(ctx) {
   part = first.item;
   setHTML(ctx.el, html`<div id="part-head"></div><div class="card" id="ledger">${skeletonRows(4)}</div>`);
   drawHeader();
-  await loadLedger();
+  // The buttons work as soon as they show; the ledger loads behind them (on a slow line it used to swallow taps).
+  const ledger = loadLedger();
 
   on(ctx.el, 'click', '[data-page]', (e, b) => { page = Number(b.dataset.page); loadLedger(); });
   on(ctx.el, 'click', '[data-act="label"]', () => printPartLabel(part));
@@ -128,4 +129,5 @@ export default async function partPage(ctx) {
       loadLedger();
     }
   });
+  await ledger;
 }

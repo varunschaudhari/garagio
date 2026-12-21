@@ -185,6 +185,14 @@ Tabs: front desk Jobs · New job · Billing · Customers · Me; owner Home · Ap
 - [ ] Stock → Import from Excel → "Parts list" → share; edit a price in Excel, import it back → the price changes.
 - [ ] Front desk or mechanic phone: no Everything button where they have no Reports.
 
+## 21 Dec 2026 – selling with no stock
+
+- [ ] Counter sale: a part with 0 stock can be added; under it "Only 0 in stock – stock will go to -2"; finalise works.
+- [ ] A draft job bill with a planned part that has no stock shows the yellow "Not enough stock" box; finalise works.
+- [ ] Store: Issue on a line with 0 stock asks "Issue anyway?"; after yes the part is issued.
+- [ ] Home shows "Minus stock" in red; tapping it opens Parts with the Minus stock filter on; the part shows "Minus".
+- [ ] Enter a purchase bill for that part → its stock is right again and it leaves the minus list.
+
 ## Release APK – 15-minute smoke test
 
 Run on every new APK, installed from the EAS link, against the **HTTPS test site** (not the PC).

@@ -13,7 +13,7 @@ import { Sheet } from '@/components/sheet';
 import { toast, toastError } from '@/components/toast';
 import { Banner, Button, Card, Divider, Field, Loading, OfflineBanner, Segmented, TotalBand, Txt } from '@/components/ui';
 import { date, datetime, money, qty } from '@/format';
-import { errorText } from '@/i18n';
+import { errorText, nm } from '@/i18n';
 import { useSession, can } from '@/store/session';
 import { radius, size, space, useTheme } from '@/theme';
 import type { Invoice, PayMode } from '@/types';
@@ -110,6 +110,15 @@ export default function InvoiceScreen() {
             {i.invoice_date ? ` · ${date(i.invoice_date)}` : ''}
           </Txt>
           {i.status === 'cancelled' ? <Banner tone="danger" text={`${t('billing.cancelled')}: ${i.cancel_reason ?? ''}`} /> : null}
+          {draft && i.stock_short?.length ? (
+            <Banner
+              tone="warning"
+              text={[
+                `${t('stock.minus_title')}. ${t('stock.minus_bill')}`,
+                ...i.stock_short.map((s) => `• ${t('stock.minus_line', { part: `${s.part_no} · ${nm(s)}`, n: qty(s.in_stock), qty: qty(s.qty), after: qty(s.after) })}`),
+              ].join('\n')}
+            />
+          ) : null}
           {i.edited_at ? (
             <Banner
               text={[

@@ -1,5 +1,5 @@
 import { html, setHTML, $, $$, on, debounce } from '../dom.js';
-import { t, errorText } from '../i18n.js';
+import { t, nm, errorText } from '../i18n.js';
 import { api, openApiHtml } from '../api.js';
 import { hasRole, can } from '../store.js';
 import { icon } from '../ui/icons.js';
@@ -129,6 +129,8 @@ export default async function invoicePage(ctx) {
             </dl>
             ${draft && owner ? html`<div class="field" style="margin-top:12px"><label for="bill-disc">${t('billing.bill_discount')}</label><input id="bill-disc" class="input num" value="${Number(i.bill_disc_pct) || ''}" inputmode="decimal" style="max-width:120px"></div>` : ''}
           </div>
+          ${draft && i.stock_short?.length ? html`<div class="banner warning" id="stock-short">${icon('triangle-alert')}<div><strong>${t('stock.minus_title')}</strong> ${t('stock.minus_bill')}
+            <ul style="margin:6px 0 0;padding-left:18px">${i.stock_short.map((s) => html`<li>${t('stock.minus_line', { part: `${s.part_no} · ${nm(s)}`, n: qty(s.in_stock), qty: qty(s.qty), after: qty(s.after) })}</li>`)}</ul></div></div>` : ''}
           ${draft ? html`<form class="card card-pad stack" id="fin-form">
             ${paymentPanel(i.grand_total, i.customer_id ? { is_trusted: Number(i.is_trusted), credit_limit: i.credit_limit } : null)}
             <button class="btn btn-primary btn-lg" type="submit">${icon('check')}${t('billing.finalize')}</button>

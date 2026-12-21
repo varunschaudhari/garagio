@@ -98,6 +98,9 @@ export default function CounterSale() {
               <View style={{ flex: 1 }}>
                 <Txt weight="semibold">{nm(l.part)}</Txt>
                 <Txt size="sm" muted>{l.part.part_no} · {t('inv.mrp')} {money(l.part.selling_price)} · {t('purchases.in_stock')} {qty(l.part.current_stock)}</Txt>
+                {l.qty > Number(l.part.current_stock) ? (
+                  <Txt size="sm" weight="semibold" color="warningText">{t('stock.minus_warn', { n: qty(Number(l.part.current_stock)), after: qty(Number(l.part.current_stock) - l.qty) })}</Txt>
+                ) : null}
               </View>
               {canMrp ? <IconButton icon={Pencil} label={t('billing.change_mrp')} color={c.muted} onPress={() => setMrpFor(l.part)} /> : null}
               <IconButton icon={Trash2} label={t('common.delete')} color={c.dangerText} onPress={() => setLines((ls) => ls.filter((x) => x.part.id !== l.part.id))} />
