@@ -2,7 +2,7 @@
   "expo": {
     "name": "Trimurti Garage",
     "slug": "garage-manager",
-    "version": "1.0.12",
+    "version": "1.0.13",
     "scheme": "garagemanager",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -13,7 +13,7 @@
     ],
     "android": {
       "package": "in.trimurtiauto.garage",
-      "versionCode": 13,
+      "versionCode": 14,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF",
